@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slides que escutam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fundo: #070b17; --texto: #eef2ff; --suave: #8b95b8; --linha: #2a3557;
+    --acento: #34e3b4; --acento2: #8b7bff; --alerta: #ffb547; --vidro: rgba(13, 19, 38, .86);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    color: var(--texto); font-family: Inter, system-ui, sans-serif;
+    background:
+      radial-gradient(70vw 60vh at 85% -10%, rgba(139, 123, 255, .22), transparent 60%),
+      radial-gradient(60vw 50vh at -5% 105%, rgba(52, 227, 180, .14), transparent 60%),
+      var(--fundo);
+  }
+
+  /* palco 16:9 que cabe em qualquer tela; tudo dentro usa unidades do próprio palco */
+  #palco {
+    position: fixed; inset: 0; margin: auto;
+    width: min(100vw, 177.78vh); height: min(100vh, 56.25vw);
+    container-type: size; display: flex; flex-direction: column; padding: 6cqh 7cqw 13cqh;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center; color: var(--suave);
+    font: 500 1.5cqw/1 "Space Grotesk", sans-serif; letter-spacing: .12em;
+  }
+  #pontos { display: flex; gap: .5cqw; }
+  #pontos i { width: 1.8cqw; height: .4cqw; border-radius: 1cqw; background: var(--linha); transition: background .4s; }
+  #pontos i.foi { background: var(--acento); }
+  #pontos i.aqui { background: var(--texto); }
+  #slide { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  #titulo { font: 700 5.2cqw/1.05 "Space Grotesk", sans-serif; letter-spacing: -.02em; max-width: 85%; }
+  #subtitulo { margin-top: 2.5cqh; font-size: 2.1cqw; color: var(--suave); }
+  #subtitulo:empty { display: none; }
+  #topicos { list-style: none; margin-top: 7cqh; display: grid; gap: 3.4cqh; }
+  #topicos li { display: flex; align-items: center; gap: 1.8cqw; font-size: 2.5cqw; line-height: 1.25; color: #aab3d1; transition: color .5s; }
+  .marca {
+    flex: none; position: relative; width: 2.6cqw; height: 2.6cqw; border-radius: 50%;
+    border: .22cqw solid var(--linha); transition: background .35s, border-color .35s, box-shadow .6s;
+  }
+  .marca::after {
+    content: ""; position: absolute; left: 34%; top: 14%; width: 30%; height: 54%;
+    border: solid #04261d; border-width: 0 .32cqw .32cqw 0; transform: rotate(45deg) scale(0);
+    transition: transform .4s .1s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  li.feito { color: var(--texto); }
+  li.feito .marca { background: var(--acento); border-color: var(--acento); box-shadow: 0 0 2.4cqw rgba(52, 227, 180, .5); }
+  li.feito .marca::after { transform: rotate(45deg) scale(1); }
+  #proximo {
+    position: absolute; right: 7cqw; bottom: 10cqh; max-width: 40cqw; text-align: right; /* acima da legenda */
+    font: 500 1.9cqw/1.2 "Space Grotesk", sans-serif; color: var(--suave); opacity: .7; transition: color .5s, opacity .5s;
+  }
+  #proximo:empty { display: none; }
+  #proximo.pronto { color: var(--acento); opacity: 1; } /* todos os tópicos marcados: hora de passar */
+  body.capa #titulo { font-size: 7.4cqw; }
+  body.capa #subtitulo { font-size: 2.6cqw; }
+  body.codigo #topicos { display: none; }
+  #codigo {
+    margin-top: 4cqh; padding: 2.4cqh 2.2cqw; border-radius: 1cqw; background: #0b1226; border: 1px solid var(--linha);
+    font: 1.4cqw/1.5 "JetBrains Mono", ui-monospace, monospace; color: #c9d1f0; white-space: pre; overflow: hidden;
+    font-variant-ligatures: none; /* >= aparece como no editor, não como ≥ */
+    box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, .35);
+  }
+  #codigo::before { /* os três botões da janela, para parecer um print do editor */
+    content: ""; display: block; width: .9cqw; height: .9cqw; margin-bottom: 2cqh; border-radius: 50%;
+    background: #ff5f57; box-shadow: 1.4cqw 0 #febc2e, 2.8cqw 0 #28c840;
+  }
+  #codigo .com { color: var(--suave); }
+  #codigo .str { color: var(--acento); }
+  #codigo .kw { color: var(--acento2); }
+  #codigo .fn { color: #7cc4ff; }
+  #codigo .num { color: var(--alerta); }
+  .entrando { animation: entra .7s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes entra { from { opacity: 0; transform: translateX(5cqw); } }
+
+  #legenda {
+    position: fixed; left: 50%; bottom: 2.5vh; transform: translateX(-50%); width: max-content; max-width: min(84vw, 920px);
+    display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 999px;
+    background: var(--vidro); border: 1px solid var(--linha); font-size: 15px; color: var(--suave); white-space: nowrap;
+  }
+  #fala { overflow: hidden; text-overflow: ellipsis; }
+  #fala i { font-style: normal; color: var(--texto); opacity: .6; }
+  #mic { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #4a5373; }
+  body.ouvindo #mic { background: #ff4d6d; animation: pulsa 1.4s infinite; }
+  body.groq #mic { background: var(--alerta); }
+  @keyframes pulsa { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, .6); } 70%, 100% { box-shadow: 0 0 0 8px rgba(255, 77, 109, 0); } }
+  body.sem-legenda #legenda { display: none; }
+  body.raio #legenda { left: 16px; transform: none; max-width: calc(100vw - min(390px, 42vw) - 48px); }
+
+  #raiox {
+    position: fixed; top: 16px; right: 16px; bottom: 16px; width: min(390px, 42vw); overflow: auto;
+    padding: 18px; border-radius: 16px; background: var(--vidro); border: 1px solid var(--linha);
+    backdrop-filter: blur(10px); font-size: 13px; line-height: 1.4;
+  }
+  #raiox h2 { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: .08em; }
+  #raiox .sub { color: var(--suave); margin: 4px 0 14px; }
+  .item { margin-bottom: 13px; }
+  .item .rot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .item b { font-variant-numeric: tabular-nums; color: var(--suave); white-space: nowrap; }
+  .item.passou b { color: var(--acento); }
+  .tag {
+    font: 600 10px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--acento2);
+    border: 1px solid currentColor; border-radius: 4px; padding: 1px 5px; margin-right: 6px;
+  }
+  .trilho { position: relative; height: 6px; border-radius: 3px; background: var(--linha); }
+  .trilho i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--acento2); transition: width .4s; }
+  .item.passou .trilho i { background: var(--acento); }
+  .trilho u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--texto); opacity: .7; }
+  #raiox .rodape, #raiox .ouviu { color: var(--suave); border-top: 1px solid var(--linha); padding-top: 10px; margin-top: 12px; }
+  #raiox .ouviu:empty, #raiox .rodape:empty { display: none; }
+
+  #inicio { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 8, 18, .8); backdrop-filter: blur(6px); }
+  .cartao { width: min(560px, 92vw); padding: 32px; border-radius: 20px; background: #0d1430; border: 1px solid var(--linha); }
+  .cartao h2 { font: 700 30px "Space Grotesk", sans-serif; }
+  .cartao p { color: var(--suave); margin: 10px 0 20px; line-height: 1.5; }
+  .cartao dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; align-items: center; margin-bottom: 26px; color: var(--suave); }
+  kbd { font: 600 12px Inter, sans-serif; color: var(--texto); background: #1a2347; border: 1px solid var(--linha); border-radius: 6px; padding: 3px 8px; }
+  button { font: 600 16px Inter, sans-serif; color: #04261d; background: var(--acento); border: 0; border-radius: 12px; padding: 14px 22px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--acento2); outline-offset: 2px; }
+
+  #aviso {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%); max-width: min(680px, 90vw);
+    padding: 12px 18px; border-radius: 12px; background: #3a1d2a; border: 1px solid #6b2c43; color: #ffd6de; font-size: 14px;
+  }
+  #digitar { position: fixed; left: 50%; bottom: 10vh; transform: translateX(-50%); width: min(720px, 90vw); }
+  #digitar input {
+    width: 100%; font: 16px Inter, sans-serif; color: var(--texto); background: #0d1430;
+    border: 1px solid var(--acento2); border-radius: 12px; padding: 14px 16px;
+  }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="palco">
+  <header><span id="contador"></span><div id="pontos" aria-hidden="true"></div></header>
+  <section id="slide" aria-live="polite">
+    <h1 id="titulo"></h1>
+    <p id="subtitulo"></p>
+    <ul id="topicos"></ul>
+    <pre id="codigo" hidden></pre>
+  </section>
+  <p id="proximo"></p>
+</main>
+
+<footer id="legenda"><span id="mic" aria-hidden="true"></span><span id="fala">Microfone desligado. Aperte espaço para ouvir.</span></footer>
+
+<aside id="raiox" hidden>
+  <h2>RAIO-X DO JEV</h2>
+  <p class="sub" id="raio-slide">Fale alguma coisa para ver a primeira chamada.</p>
+  <div id="raio-itens"></div>
+  <p class="rodape" id="raio-rodape"></p>
+  <p class="ouviu" id="raio-fala"></p>
+</aside>
+
+<div id="inicio">
+  <div class="cartao">
+    <h2>Slides que escutam</h2>
+    <p>Fale normalmente. O Jev marca cada tópico quando você fala dele e passa o slide quando você muda de assunto ou diz “próximo slide”.</p>
+    <dl>
+      <dt><kbd>Espaço</kbd></dt><dd>liga e desliga o microfone</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>troca o slide na mão (o passador de slides também serve)</dd>
+      <dt><kbd>J</kbd></dt><dd>mostra o raio-X do Jev</dd>
+      <dt><kbd>L</kbd></dt><dd>mostra ou esconde a legenda</dd>
+      <dt><kbd>T</kbd></dt><dd>digita uma fala, sem microfone</dd>
+      <dt><kbd>F</kbd></dt><dd>tela cheia</dd>
+      <dt><kbd>Shift</kbd> <kbd>R</kbd></dt><dd>recomeça e relê o slides.md</dd>
+    </dl>
+    <button id="comecar">Começar a ouvir</button>
+  </div>
+</div>
+
+<div id="aviso" role="status" hidden></div>
+<form id="digitar" hidden><input id="frase" placeholder="Digite o que você diria e aperte Enter" autocomplete="off" aria-label="Fala digitada"></form>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SO_GROQ = new URLSearchParams(location.search).get('voz') === 'groq';
+const ERROS = {
+  'not-allowed': 'O Chrome bloqueou o microfone. Libere no cadeado da barra de endereço e tente de novo.',
+  'audio-capture': 'Nenhum microfone encontrado.',
+  network: 'O reconhecimento de voz do Chrome precisa de internet e falhou.',
+  'service-not-allowed': 'O reconhecimento de voz não está liberado neste navegador.',
+  'language-not-supported': 'Este navegador não reconhece português.',
+};
+let E = null, chave = '', ocupado = false, mudou = false, ouvindo = false, parar = null, ultimoErro = null;
+let pendentes = [], provisoria = '', historico = '', fila = Promise.resolve(), transcrevendo = 0;
+
+async function api(caminho, corpo) {
+  const r = await fetch(caminho, corpo === undefined ? undefined : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);
+  return j;
+}
+
+function avisar(msg) {
+  const el = $('#aviso');
+  el.textContent = msg; el.hidden = !msg;
+  clearTimeout(avisar.t);
+  if (msg) avisar.t = setTimeout(() => { el.hidden = true; }, 7000);
+}
+
+// A cada meio segundo, se a fala mudou e não há chamada em andamento, ela vai para o servidor (como na receita da TypeSafe).
+setInterval(async () => {
+  if (ocupado || !mudou) return;
+  ocupado = true; mudou = false;
+  try { desenhar(await api('/api/fala', { finais: pendentes.splice(0), provisoria })); }
+  catch (err) { avisar('O servidor não respondeu: ' + err.message); }
+  finally { ocupado = false; }
+}, 500);
+
+function ouviu(finais, prov) {
+  for (const f of finais.map((x) => x.trim()).filter(Boolean)) {
+    pendentes.push(f);
+    historico = `${historico} ${f}`.slice(-300);
+  }
+  provisoria = prov.trim(); mudou = true;
+  legenda();
+}
+
+function legenda() {
+  const el = $('#fala');
+  el.replaceChildren(historico.slice(-Math.max(0, 110 - provisoria.length)) + ' ');
+  const i = document.createElement('i');
+  i.textContent = (provisoria + (transcrevendo ? ' …' : '')).slice(-110);
+  el.append(i);
+}
+
+// Microfone pelo reconhecimento de voz do próprio Chrome: em português, com parciais enquanto você fala.
+function ligarChrome() {
+  const rec = new SR();
+  rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true;
+  let enviados = 0, vivo = true;
+  rec.onresult = (e) => {
+    const finais = [], prov = [];
+    for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? finais : prov).push(e.results[i][0].transcript);
+    ouviu(finais.slice(enviados), prov.join(' '));
+    enviados = finais.length;
+  };
+  rec.onerror = (e) => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    vivo = false;
+    if (['network', 'service-not-allowed', 'language-not-supported'].includes(e.error) && E && E.groq) {
+      avisar(`${ERROS[e.error]} Passei a usar a transcrição da Groq.`);
+      ligarGroq().then((p) => { parar = p; document.body.classList.add('groq'); }).catch(falhou);
+    } else {
+      avisar(ERROS[e.error] || `O microfone parou (${e.error}).`);
+      desligar();
+    }
+  };
+  // O Chrome encerra a escuta sozinho de tempos em tempos; enquanto o microfone estiver ligado, ela recomeça.
+  rec.onend = () => { enviados = 0; if (vivo && ouvindo) { try { rec.start(); } catch { /* já recomeçou */ } } };
+  rec.start();
+  return () => { vivo = false; rec.stop(); };
+}
+
+// Plano B: grava trechos entre pausas e manda cada um para o Whisper da Groq, pelo servidor.
+async function ligarGroq() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const ac = new AudioContext();
+  await ac.resume();
+  const an = ac.createAnalyser();
+  an.fftSize = 2048;
+  ac.createMediaStreamSource(stream).connect(an);
+  const onda = new Float32Array(an.fftSize);
+  let ruido = 0, medidas = 0, atual = null;
+  const novo = () => {
+    const pedacos = [], t = { fala: 0, silencio: 0, inicio: performance.now() };
+    const g = new MediaRecorder(stream);
+    g.ondataavailable = (e) => pedacos.push(e.data);
+    // trecho sem fala não vai: o Whisper inventa frase no silêncio
+    g.onstop = () => { if (t.fala >= 3) transcrever(new Blob(pedacos, { type: g.mimeType })); };
+    g.start();
+    atual = { g, t };
+  };
+  novo();
+  const timer = setInterval(() => {
+    an.getFloatTimeDomainData(onda);
+    let soma = 0;
+    for (const v of onda) soma += v * v;
+    const nivel = Math.sqrt(soma / onda.length);
+    if (medidas++ < 8) { ruido = Math.max(ruido, nivel); return; } // 0,8 s medindo o ruído da sala
+    const { g, t } = atual;
+    if (nivel > Math.max(0.01, Math.min(0.06, 3 * ruido))) { t.fala++; t.silencio = 0; } else t.silencio++;
+    if ((t.fala >= 3 && t.silencio >= 7) || performance.now() - t.inicio > 12000) { novo(); g.stop(); }
+  }, 100);
+  return () => { clearInterval(timer); atual.g.stop(); stream.getTracks().forEach((x) => x.stop()); ac.close(); };
+}
+
+function transcrever(blob) {
+  transcrevendo++; legenda();
+  fila = fila.then(async () => {
+    const r = await fetch('/api/transcrever', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erro);
+    ouviu([j.texto], '');
+  }).catch((err) => avisar('A Groq não transcreveu: ' + err.message)).finally(() => { transcrevendo--; legenda(); });
+}
+
+async function ligar() {
+  if (ouvindo) return desligar();
+  ouvindo = true;
+  document.body.classList.add('ouvindo');
+  legenda();
+  try {
+    if (SR && !SO_GROQ) parar = ligarChrome();
+    else if (E && E.groq) { parar = await ligarGroq(); document.body.classList.add('groq'); }
+    else throw new Error('Este navegador não reconhece voz e o servidor está sem GROQ_API_KEY. Use o Chrome, ou aperte T para digitar.');
+  } catch (err) { falhou(err); }
+}
+
+function falhou(err) { avisar(err.message || String(err)); desligar(); }
+
+function desligar() {
+  ouvindo = false;
+  if (parar) parar();
+  parar = null; provisoria = '';
+  document.body.classList.remove('ouvindo', 'groq');
+  $('#fala').textContent = 'Microfone desligado. Aperte espaço para ouvir.';
+}
+
+function desenhar(e) {
+  E = e;
+  const s = e.slides[e.atual];
+  const nova = `${e.atual}|${s.titulo}|${s.topicos.join('|')}`;
+  if (nova !== chave) {
+    if (chave) mudou = true; // a fala que provocou a troca já vale para o slide novo: pede outra avaliação
+    chave = nova;
+    const dois = (n) => String(n).padStart(2, '0');
+    $('#contador').textContent = `${dois(e.atual + 1)} / ${dois(e.slides.length)}`;
+    $('#titulo').textContent = s.titulo;
+    $('#subtitulo').textContent = s.subtitulo;
+    $('#topicos').replaceChildren(...s.topicos.map((texto) => {
+      const li = document.createElement('li');
+      const marca = document.createElement('span');
+      marca.className = 'marca';
+      li.append(marca, texto);
+      return li;
+    }));
+    $('#codigo').replaceChildren(...colorir((s.codigo || []).join('\n')));
+    $('#codigo').hidden = !s.codigo;
+    document.body.classList.toggle('codigo', !!s.codigo);
+    document.body.classList.toggle('capa', !s.topicos.length && !s.codigo);
+    $('#proximo').textContent = e.slides[e.atual + 1]?.titulo || '';
+    const sl = $('#slide');
+    sl.classList.remove('entrando'); void sl.offsetWidth; sl.classList.add('entrando');
+  }
+  const feitos = new Set(e.feitos[e.atual]);
+  document.querySelectorAll('#topicos li').forEach((li, k) => li.classList.toggle('feito', feitos.has(k)));
+  $('#proximo').classList.toggle('pronto', s.topicos.length > 0 && feitos.size === s.topicos.length);
+  $('#pontos').replaceChildren(...e.slides.map((_, k) => {
+    const i = document.createElement('i');
+    i.className = k < e.atual ? 'foi' : k === e.atual ? 'aqui' : '';
+    return i;
+  }));
+  raioX(e);
+  if (e.erro !== ultimoErro) { ultimoErro = e.erro; if (e.erro) avisar(e.erro); }
+}
+
+// realce simples de Python no slide de código: comentário, texto, palavra-chave, chamada e número
+const PY = /(#.*)|((?:\b[frb])?(?:"[^"\n]*"|'[^'\n]*'))|\b(for|in|if|elif|else|def|return|import|from|with|as|not|and|or|is|None|True|False)\b|\b([A-Za-z_]\w*)(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+function colorir(codigo) {
+  const partes = [];
+  let fim = 0;
+  for (const m of codigo.matchAll(PY)) {
+    const span = document.createElement('span');
+    span.className = ['com', 'str', 'kw', 'fn', 'num'][m.slice(1).findIndex(Boolean)];
+    span.textContent = m[0];
+    partes.push(codigo.slice(fim, m.index), span);
+    fim = m.index + m[0].length;
+  }
+  return [...partes, codigo.slice(fim)];
+}
+
+const num = (v, casas) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
+function raioX(e) {
+  $('#raio-fala').textContent = e.fala ? `O que o Jev está lendo neste slide: “…${e.fala.slice(-220)}”` : '';
+  const r = e.raio_x;
+  if (!r) return;
+  $('#raio-slide').textContent = `Última chamada, no slide “${r.slide}”`;
+  $('#raio-itens').replaceChildren(...r.itens.map((it) => {
+    const d = document.createElement('div');
+    d.className = 'item' + (it.valor >= it.limiar ? ' passou' : '');
+    d.innerHTML = '<div class="rot"><span><em class="tag"></em><span></span></span><b></b></div><div class="trilho"><i></i><u></u></div>';
+    d.querySelector('.tag').textContent = it.maximo === 1 ? 'Noul' : 'Score';
+    d.querySelector('.rot > span > span').textContent = it.rotulo;
+    d.querySelector('b').textContent = it.maximo === 1 ? `${Math.round(it.valor * 100)}%` : `${num(it.valor, 1)} de 4`;
+    d.querySelector('.trilho i').style.width = `${(100 * it.valor) / it.maximo}%`;
+    d.querySelector('.trilho u').style.left = `${(100 * it.limiar) / it.maximo}%`;
+    return d;
+  }));
+  $('#raio-rodape').textContent = `${r.modelo} · ${r.ms} ms · ${num(r.tokens, 0)} tokens · US$ ${num(r.custo, 6)}. `
+    + `No total: ${e.chamadas} ${e.chamadas === 1 ? 'chamada' : 'chamadas'}, US$ ${num(e.custo, 4)}.`;
+}
+
+let filaIr = Promise.resolve();
+function passo(d) {
+  E.atual = Math.max(0, Math.min(E.slides.length - 1, E.atual + d)); // conta na hora: teclas rápidas não se perdem
+  const n = E.atual;
+  filaIr = filaIr.then(() => api('/api/ir', { slide: n })).then(desenhar).catch((err) => avisar(err.message));
+}
+
+function comecar() {
+  $('#inicio').hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+  ligar();
+}
+
+document.addEventListener('keydown', (ev) => {
+  if (ev.target.tagName === 'INPUT') { if (ev.key === 'Escape') { $('#digitar').hidden = true; ev.target.blur(); } return; }
+  if (ev.target.tagName === 'BUTTON' || !E) return;
+  const k = ev.key.toLowerCase();
+  if (k === ' ') { ev.preventDefault(); comecar(); }
+  else if (k === 'arrowright' || k === 'pagedown') passo(1);
+  else if (k === 'arrowleft' || k === 'pageup') passo(-1);
+  else if (k === 'j') { $('#raiox').hidden = !$('#raiox').hidden; document.body.classList.toggle('raio', !$('#raiox').hidden); }
+  else if (k === 'l') document.body.classList.toggle('sem-legenda');
+  else if (k === 't') { ev.preventDefault(); $('#inicio').hidden = true; $('#digitar').hidden = false; $('#frase').focus(); }
+  else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+  else if (k === 'r' && ev.shiftKey) api('/api/reiniciar', {}).then(desenhar).catch((err) => avisar(err.message));
+});
+$('#digitar').addEventListener('submit', (ev) => { ev.preventDefault(); ouviu([$('#frase').value], ''); $('#frase').value = ''; });
+$('#comecar').addEventListener('click', comecar);
+api('/api/estado').then(desenhar).catch((err) => avisar('O servidor está fora do ar: ' + err.message));
+</script>
+</body>
+</html>
