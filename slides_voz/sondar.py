@@ -18,17 +18,17 @@ NOMES = {"assunto": "já está no assunto do próximo slide (0 a 1)", "pedido": 
 CASOS = [  # slide atual, tópicos já marcados, fala (sem pontuação, como o Chrome transcreve), o que se espera
     (0, set(), "projeto sobre linguagem de programação da fatec então no próximo slide a gente tem que mudar para o "
                "próximo slide", "pedido ALTO (a frase do seu teste)"),
-    (1, set(), "então o primeiro problema é esse toda hora eu preciso parar de falar pra passar o slide",
-     "1º tópico alto; pedido BAIXO (é o assunto, não um pedido)"),
-    (1, {0, 1}, "e às vezes dá um branco na hora de passar o slide", "3º tópico alto; pedido BAIXO (é o assunto)"),
-    (1, set(), "e às vezes a gente esquece alguma coisa mas disso eu falo daqui a pouco", "troca baixa"),
-    (1, {0, 1, 2}, "e agora a gente parte para os quatro tipos de pergunta", "assunto e pedido ALTOS (frase de transição)"),
-    (1, {0, 1, 2}, "beleza então é isso pode passar", "pedido ALTO"),
-    (2, set(), "o primeiro tipo é o eu não ele responde sim ou não",
+    (0, set(), "e agora a gente parte para os quatro tipos de pergunta", "assunto ALTO (frase de transição)"),
+    (1, set(), "o primeiro tipo é o eu não ele responde sim ou não",
      "1º tópico ALTO (o Chrome escreveu 'eu não' no lugar de Noul, como no seu teste)"),
-    (2, {0, 1, 2, 3}, "a biblioteca que eu escolhi é o typesafe sdk que deixa usar o jev no python", "assunto ALTO"),
-    (3, set(), "deixa eu beber uma água aqui rapidinho pessoal", "tudo baixo"),
-    (3, set(), "com o sdk eu monto as perguntas já estruturadas direto no código", "2º tópico alto"),
+    (1, {0, 1, 2, 3}, "a biblioteca que eu escolhi é o typesafe sdk que deixa usar o jev no python", "assunto ALTO"),
+    (2, set(), "com o sdk eu monto as perguntas já estruturadas direto no código", "2º tópico alto"),
+    (2, {0, 1, 2, 3, 4}, "e por que eu fiz esse projeto porque apresentar tem as suas dificuldades", "assunto ALTO"),
+    (3, set(), "então o primeiro problema é esse toda hora eu preciso parar de falar pra passar o slide",
+     "1º tópico alto; pedido BAIXO (é o assunto, não um pedido)"),
+    (3, {0, 1}, "e às vezes dá um branco na hora de passar o slide", "3º tópico alto; pedido BAIXO (é o assunto)"),
+    (3, set(), "e às vezes a gente esquece alguma coisa mas disso eu falo daqui a pouco", "troca baixa"),
+    (3, {0, 1, 2}, "beleza então é isso pode passar", "pedido ALTO"),
     (4, {0, 1, 2}, "agora deixa eu mostrar como isso fica no código", "assunto ALTO (o próximo slide só tem código)"),
 ]
 

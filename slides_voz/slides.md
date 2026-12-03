@@ -1,10 +1,5 @@
 # Biblioteca TypeSafe SDK
 
-# A dificuldade ao apresentar
-- Parar a fala para trocar de slide
-- Esquecer um ponto importante no meio
-- Dar um branco na hora de passar o slide
-
 # O Jev é uma IA de decisão
 O ChatGPT responde com frases. O Jev responde com números.
 - Noul: responde sim ou não
@@ -20,6 +15,11 @@ O SDK facilita:
 - Receber respostas organizadas.
 - Trabalhar com classificações e pontuações.
 - Integrar o Jev em aplicações Python ou JavaScript.
+
+# A dificuldade ao apresentar
+- Parar a fala para trocar de slide
+- Esquecer um ponto importante no meio
+- Dar um branco na hora de passar o slide
 
 # Como estes slides funcionam
 Cada chamada ao Jev: cerca de 180 ms e US$ 0,00004
