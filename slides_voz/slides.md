@@ -1,16 +1,9 @@
-# Slides que escutam
-Biblioteca: typesafe-sdk
+# Biblioteca TypeSafe SDK
 
-# As dificuldades de quem apresenta
+# A dificuldade ao apresentar
 - Parar a fala para trocar de slide
 - Esquecer um ponto importante no meio
 - Dar um branco na hora de passar o slide
-
-# A biblioteca: typesafe-sdk
-Jev
-- O cliente oficial em Python do Jev, feito pela TypeSafe
-- Perguntas e respostas são objetos tipados (Pydantic)
-- Se a conexão cair, ela tenta de novo sozinha
 
 # O Jev é uma IA de decisão
 O ChatGPT responde com frases. O Jev responde com números.
@@ -18,6 +11,15 @@ O ChatGPT responde com frases. O Jev responde com números.
 - Choice: escolhe uma opção de uma lista que você define
 - Score: dá uma nota numa escala que você programa antes
 - Box: mostra onde algo está numa imagem
+
+# A biblioteca: typesafe-sdk
+TypeSafe SDK é uma biblioteca que permite utilizar o Jev dentro dos projetos de programação.
+O SDK facilita:
+- Enviar informações para o Jev.
+- Criar perguntas estruturadas.
+- Receber respostas organizadas.
+- Trabalhar com classificações e pontuações.
+- Integrar o Jev em aplicações Python ou JavaScript.
 
 # Como estes slides funcionam
 Cada chamada ao Jev: cerca de 180 ms e US$ 0,00004
@@ -46,10 +48,10 @@ if resp.nouls["pedido"].noul >= LIMIAR_AVANCO:  # 0,7 = 70% de chance
 ```
 
 # Na empresa
-- Formulário que se adapta à resposta do cliente
-- Busca de loja que entende o que o cliente quer
-- Planilha que acha quem quer comprar nas mensagens
-- Treinamento com registro do que foi coberto
+- Atendimento automatizado e classificação de solicitações
+- Identificação de clientes com intenção de compra
+- Análise de eventos em câmeras de segurança
+- Classificação e verificação de documentos
 
 # Obrigado
 Perguntas?

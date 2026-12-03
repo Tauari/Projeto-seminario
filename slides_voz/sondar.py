@@ -22,13 +22,13 @@ CASOS = [  # slide atual, tópicos já marcados, fala (sem pontuação, como o C
      "1º tópico alto; pedido BAIXO (é o assunto, não um pedido)"),
     (1, {0, 1}, "e às vezes dá um branco na hora de passar o slide", "3º tópico alto; pedido BAIXO (é o assunto)"),
     (1, set(), "e às vezes a gente esquece alguma coisa mas disso eu falo daqui a pouco", "troca baixa"),
-    (1, {0, 1, 2}, "a biblioteca que eu escolhi é o typesafe sdk que é o cliente oficial em python do jev", "assunto ALTO"),
+    (1, {0, 1, 2}, "e agora a gente parte para os quatro tipos de pergunta", "assunto e pedido ALTOS (frase de transição)"),
     (1, {0, 1, 2}, "beleza então é isso pode passar", "pedido ALTO"),
-    (2, set(), "deixa eu beber uma água aqui rapidinho pessoal", "tudo baixo"),
-    (2, set(), "as perguntas e as respostas são objetos python com tipo e o pydantic confere tudo", "2º tópico alto"),
-    (2, {0, 1, 2}, "e agora a gente parte para os quatro tipos de pergunta", "assunto e pedido ALTOS (frase de transição)"),
-    (3, set(), "o primeiro tipo é o eu não ele responde sim ou não e dá a chance de ser sim",
+    (2, set(), "o primeiro tipo é o eu não ele responde sim ou não",
      "1º tópico ALTO (o Chrome escreveu 'eu não' no lugar de Noul, como no seu teste)"),
+    (2, {0, 1, 2, 3}, "a biblioteca que eu escolhi é o typesafe sdk que deixa usar o jev no python", "assunto ALTO"),
+    (3, set(), "deixa eu beber uma água aqui rapidinho pessoal", "tudo baixo"),
+    (3, set(), "com o sdk eu monto as perguntas já estruturadas direto no código", "2º tópico alto"),
     (4, {0, 1, 2}, "agora deixa eu mostrar como isso fica no código", "assunto ALTO (o próximo slide só tem código)"),
 ]
 
